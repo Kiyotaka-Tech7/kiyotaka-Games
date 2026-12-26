@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIYOTAKA GAMES⁷</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial;text-align:center}
+header{background:#101c32;padding:25px}
+h1{color:#39a9ff}
+p{color:#b9c8dc}
+.container{padding:20px}
+button{
+background:#087de0;color:white;border:0;
+padding:13px 20px;margin:7px;border-radius:10px;
+font-size:16px;cursor:pointer
+}
+button:hover{background:#0056a8}
+.card{
+background:#14243c;padding:20px;margin:14px auto;
+border-radius:15px;max-width:420px;
+border:1px solid #254b75
+}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;margin:auto}
+.cell{height:85px;font-size:35px;background:#203653}
+input{padding:13px;border-radius:8px;border:0;width:85%;margin:8px}
+footer{padding:25px;color:#8295ac}
+</style>
+</head>
+<body>
+
+<header>
+<h1>KIYOTAKA GAMES⁷</h1>
+<p>BY KIYOTAKA TECH</p>
+<p>Bienvenue dans ton univers de jeux !</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>🎮 NOS JEUX</h2>
+<button onclick="show('tic')">⭕ Morpions</button>
+<button onclick="show('cards')">🃏 Cartes</button>
+<button onclick="show('memory')">🧠 Mémoire</button>
+<button onclick="show('dice')">🎲 Dés</button>
+<button onclick="show('rps')">✊ Pierre Papier Ciseaux</button>
+<button onclick="show('ludo')">🏁 Ludo</button>
+</div>
+
+<div class="card" id="game">
+<h2>🔥 Choisis ton jeu</h2>
+<p>Amuse-toi avec KIYOTAKA GAMES⁷</p>
+</div>
+
+<div class="card">
+<h2>🌐 JOUER EN LIGNE</h2>
+<p>Créer ou rejoindre une partie</p>
+<input id="player" placeholder="Ton pseudo">
+<button onclick="createRoom()">Créer une salle</button>
+<input id="room" placeholder="Code de la salle">
+<button onclick="joinRoom()">Rejoindre</button>
+<p id="message"></p>
+</div>
+
+</div>
+
+<footer>
+KIYOTAKA GAMES⁷<br>
+Created by KIYOTAKA TECH
+</footer>
+
+<script>
+let turn="X";
+let cells=["","","","","","","","",""];
+
+function show(game){
+let area=document.getElementById("game");
+
+if(game==="tic"){
+cells=["","","","","","","","",""];
+turn="X";
+area.innerHTML=`
+<h2>⭕ MORPIONS</h2>
+<p>Joueur X contre Joueur O</p>
+<div id="board">
+${cells.map((v,i)=>`<button class="cell" onclick="play(${i})" id="c${i}"></button>`).join("")}
+</div>
+<p id="result"></p>
+<button onclick="show('tic')">Recommencer</button>`;
+}
+
+if(game==="cards"){
+area.innerHTML=`
+<h2>🃏 JEU DE CARTES</h2>
+<p>Choisis une carte.</p>
+<button onclick="draw()">Tirer une carte</button>
+<h2 id="cardResult">🂠</h2>`;
+}
+
+if(game==="memory"){
+let emojis=["🍎","🍌","🚀","⚽","🍎","🍌","🚀","⚽"];
+emojis.sort(()=>Math.random()-.5);
+area.innerHTML="<h2>🧠 MÉMOIRE</h2><div id='board'>"+
+emojis.map((e,i)=>`<button class="cell" onclick="this.innerText='${e}';checkMemory()" id="m${i}">?</button>`).join("")+
+"</div><p>Retrouve les paires !</p>";
+}
+
+if(game==="dice"){
+area.innerHTML=`
+<h2>🎲 LANCER LES DÉS</h2>
+<h1 id="diceResult">🎲 🎲</h1>
+<button onclick="roll()">Lancer</button>`;
+}
+
+if(game==="rps"){
+area.innerHTML=`
+<h2>✊ PIERRE PAPIER CISEAUX</h2>
+<button onclick="rps('Pierre')">Pierre</button>
+<button onclick="rps('Papier')">Papier</button>
+<button onclick="rps('Ciseaux')">Ciseaux</button>
+<p id="rpsResult"></p>`;
+}
+
+if(game==="ludo"){
+area.innerHTML=`
+<h2>🏁 LUDO</h2>
+<p>Le jeu Ludo sera ajouté dans une prochaine mise à jour.</p>`;
+}
+}
+
+function play(i){
+if(cells[i]!=="")return;
+cells[i]=turn;
+document.getElementById("c"+i).innerText=turn;
+let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+if(wins.some(w=>w.every(n=>cells[n]===turn))){
+document.getElementById("result").innerText="🏆 Joueur "+turn+" gagne !";
+document.querySelectorAll(".cell").forEach(b=>b.disabled=true);
+return;
+}
+if(cells.every(v=>v!=="")){
+document.getElementById("result").innerText="Match nul !";
+return;
+}
+turn=turn==="X"?"O":"X";
+}
+
+function draw(){
+let suits=["♥️","♦️","♣️","♠️"];
+let nums=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+document.getElementById("cardResult").innerText=
+nums[Math.floor(Math.random()*13)]+
+suits[Math.floor(Math.random()*4)];
+}
+
+function roll(){
+let a=Math.ceil(Math.random()*6);
+let b=Math.ceil(Math.random()*6);
+document.getElementById("diceResult").innerText=a+" 🎲 "+b;
+}
+
+function rps(choice){
+let options=["Pierre","Papier","Ciseaux"];
+let computer=options[Math.floor(Math.random()*3)];
+let result=choice===computer?"Égalité":
+(choice==="Pierre"&&computer==="Ciseaux"||
+choice==="Papier"&&computer==="Pierre"||
+choice==="Ciseaux"&&computer==="Papier")?"Tu gagnes !":"L'ordinateur gagne !";
+document.getElementById("rpsResult").innerText=
+"Toi : "+choice+" | Ordinateur : "+computer+" | "+result;
+}
+
+function checkMemory(){
+let opened=[...document.querySelectorAll("#board button")].filter(b=>b.innerText!=="?");
+if(opened.length>=2){
+setTimeout(()=>{
+opened.forEach(b=>{if(!b.disabled)b.innerText="?"});
+},1000);
+}
+}
+
+function createRoom(){
+let code=Math.random().toString(36).substring(2,8).toUpperCase();
+document.getElementById("message").innerText="Code de salle : "+code;
+}
+
+function joinRoom(){
+let code=document.getElementById("room").value.trim();
+document.getElementById("message").innerText=
+code?"Code saisi : "+code+". La connexion en ligne nécessite un serveur.":"Entre un code.";
+}
+</script>
+</body>
+</html>
